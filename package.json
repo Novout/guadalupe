@@ -1,6 +1,6 @@
 {
   "name": "guadalupe",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "A another finances desktop app.",
   "main": "./out/main/index.js",
   "author": "Giovane Cardoso",
