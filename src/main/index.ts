@@ -7,7 +7,11 @@ import icon from '../../resources/icon.png?asset'
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 900,
-    height: 670,
+    minWidth: 900,
+    maxWidth: 900,
+    height: 700,
+    minHeight: 700,
+    maxHeight: 700,
     show: false,
     autoHideMenuBar: true,
     icon,
