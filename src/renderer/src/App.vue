@@ -3,19 +3,21 @@
     <header class="flex flex-row items-center flex-wrap w-full gap-3">
       <InputText class="flex-1" v-model="input.name" placeholder="Name..." />
       <InputText class="flex-1" v-model="input.value" placeholder="Value..." />
-      <IconAdd @click.prevent.stop="onAdd" class="text-white cursor-pointer w-7 h-7" />
+      <IconNegative @click.prevent.stop="onItem('-')" class="text-white cursor-pointer w-7 h-7" />
+      <IconAdd @click.prevent.stop="onItem('+')" class="text-white cursor-pointer w-7 h-7" />
     </header>
     <section
       class="flex mt-2 poppins text-white bg-tertiary flex-col w-full h-80vh overflow-y-auto overflow-x-hidden"
     >
       <div
-        class="flex p-2 hover:bg-secondary transition-colors w-full justify-between items-center"
+        :class="[item.type === '+' ? 'bg-green' : 'bg-red']"
+        class="flex p-2 bg-opacity-20 transition-colors w-full justify-between items-center"
         v-for="(item, index) in list"
         :key="index"
       >
         <h2 class="flex-1 truncate text-sm">{{ item.name }}</h2>
         <p class="flex-1 truncate text-sm">{{ item.date }}</p>
-        <p class="flex-1 truncate text-sm">{{ item.value }}</p>
+        <p class="flex-1 truncate text-sm">{{ item.value.toFixed(2) }}</p>
         <IconDelete
           @click.prevent.stop="onDelete(item)"
           class="text-white cursor-pointer w-5 h-5"
@@ -24,7 +26,7 @@
     </section>
     <footer class="flex poppins items-center text-white flex-row justify-end w-full gap-3">
       <p>Total</p>
-      <p>{{ output.total }}</p>
+      <p>{{ output.total.toFixed(2) }}</p>
       <IconReset @click.prevent.stop="onReset" class="text-white cursor-pointer w-5 h-5 ml-12" />
     </footer>
   </main>
@@ -42,6 +44,7 @@ import IconAdd from './icons/IconAdd.vue'
 import { Data, ListItem } from './types'
 import IconDelete from './icons/IconDelete.vue'
 import IconReset from './icons/IconReset.vue'
+import IconNegative from './icons/IconNegative.vue'
 
 const ipc = useIPC()
 const env = useEnv()
@@ -53,7 +56,7 @@ const input = reactive({
   value: ''
 })
 const output = reactive({
-  total: '0.0'
+  total: 0
 })
 const list = ref<ListItem[]>([])
 
@@ -95,19 +98,20 @@ if (!env.isDev()) {
   }, 3 * 1000)
 }
 
-const onAdd = () => {
+const onItem = (type: '-' | '+') => {
   if (!input.name || !input.value) return
 
-  const value = Number(input.value).toFixed(2)
+  const value = Number(input.value)
 
   list.value.push({
     id: uuidv4(),
     name: input.name,
     date: date.get(),
+    type,
     value
   })
 
-  output.total = String(Number(value) + Number(output.total))
+  output.total = type === '+' ? value + output.total : output.total - value
 
   input.name = ''
   input.date = date.get()
@@ -115,6 +119,8 @@ const onAdd = () => {
 }
 
 const onDelete = (item: ListItem) => {
+  output.total = item.type === '+' ? output.total - item.value : item.value + output.total
+
   list.value = list.value.filter(({ id }) => id !== item.id)
 }
 
@@ -127,7 +133,7 @@ const onReset = () => {
       input.date = date.get()
       input.value = ''
 
-      output.total = '0.0'
+      output.total = 0
 
       list.value = []
     })

@@ -5,9 +5,10 @@ export interface ListItem {
   id: string
   name: string
   date: string
-  value: string
+  type: '+' | '-'
+  value: number
 }
 export interface Data {
-  total: string
+  total: number
   list: ListItem[]
 }
